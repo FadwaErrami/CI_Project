@@ -1,43 +1,40 @@
 pipeline {
     agent any
 
-    stages {
-        stage('Clonage') {
-            steps {
-                git branch: 'main',
-                    url: 'https://github.com/TON_USERNAME/CI_Project.git'
-            }
-        }
+    environment {
+        PYTHON = 'C:\\Users\\hp\\AppData\\Local\\Programs\\Python\\Python311\\python.exe'
+    }
 
+    stages {
         stage('Vérification Python') {
             steps {
-                bat 'python --version'
-                bat 'python -m pip --version'
+                bat '%PYTHON% --version'
+                bat '%PYTHON% -m pip --version'
             }
         }
 
         stage('Installation des dépendances') {
             steps {
-                bat 'python -m pip install -r requirements.txt'
+                bat '%PYTHON% -m pip install -r requirements.txt'
+            }
+        }
+
+        stage('Analyse qualité du code (Pylint)') {
+            steps {
+                bat '%PYTHON% -m pylint calculator.py --exit-zero'
             }
         }
 
         stage('Tests unitaires') {
             steps {
-                bat 'python -m pytest'
+                bat '%PYTHON% -m pytest'
             }
         }
     }
 
     post {
-        always {
-            echo 'Pipeline terminé'
-        }
-        success {
-            echo 'BUILD SUCCESS'
-        }
-        failure {
-            echo 'BUILD FAILED'
-        }
+        always { echo 'Pipeline terminé' }
+        success { echo 'BUILD SUCCESS' }
+        failure { echo 'BUILD FAILED' }
     }
 }
