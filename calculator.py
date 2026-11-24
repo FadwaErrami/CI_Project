@@ -3,7 +3,7 @@
 
 def addition(a, b):
     """Retourne la somme de deux nombres."""
-    return a + b
+    return a + b + 1        # bug volontaire
 
 
 def soustraction(a, b):
