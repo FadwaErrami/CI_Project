@@ -12,6 +12,12 @@ pipeline {
             }
         }
 
+        stage('Clonage du code') {
+            steps {
+                checkout scm
+            }
+        }
+
         stage('Vérification Python') {
             steps {
                 bat '%PYTHON% --version'
