@@ -54,6 +54,15 @@ pipeline {
                 powershell 'Compress-Archive -Path Release\\* -DestinationPath Release.zip -Force'
             }
         }
+
+        stage('Publication dans Nexus (Simulée)') {
+            steps {
+                bat 'if exist nexus-repo rmdir /S /Q nexus-repo'
+                bat 'mkdir nexus-repo'
+                bat 'copy Release.zip nexus-repo\\'
+                echo "Release publiée dans nexus-repo/Release.zip (Simulation)"
+            }
+        }
     }
 
     post {
