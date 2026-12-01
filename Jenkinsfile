@@ -6,6 +6,12 @@ pipeline {
     }
 
     stages {
+        stage('Nettoyage Workspace') {
+            steps {
+                deleteDir()
+            }
+        }
+
         stage('Vérification Python') {
             steps {
                 bat '%PYTHON% --version'
@@ -30,10 +36,24 @@ pipeline {
                 bat '%PYTHON% -m pytest'
             }
         }
+
+        stage('Création de l\'artefact') {
+            steps {
+                bat 'if exist Release rmdir /S /Q Release'
+                bat 'if exist Release.zip del Release.zip'
+                bat 'mkdir Release'
+                bat 'copy calculator.py Release'
+                bat 'copy test_calculator.py Release'
+                bat 'copy requirements.txt Release'
+                powershell 'Compress-Archive -Path Release\\* -DestinationPath Release.zip -Force'
+            }
+        }
     }
 
     post {
-        always { echo 'Pipeline terminé' }
+        always {
+            archiveArtifacts artifacts: 'Release.zip', fingerprint: true
+        }
         success { echo 'BUILD SUCCESS' }
         failure { echo 'BUILD FAILED' }
     }
